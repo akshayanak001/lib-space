@@ -101,7 +101,7 @@ so anyone can try the app instantly.
    `/api/health`, auto-generated `JWT_SECRET`).
 3. Click **Apply** and wait for the deploy to finish.
 4. Your live URL will look like `https://libspace-xxxx.onrender.com` —
-   **add it here once deployed:** _Live demo: (paste your Render URL)_
+   **add it here once deployed:** **Live demo:** https://libspace-5i6a.onrender.com
 
 Free-tier notes: the service sleeps after ~15 minutes without traffic (first
 load then takes up to a minute), and the SQLite database resets when the
