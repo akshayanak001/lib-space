@@ -84,7 +84,7 @@ async function logout() {
 
 async function enterLibrary() {
   const { user } = await api('/api/auth/me');
-  $('user-name').textContent = `Hi, ${user.name.split(' ')[0]} 👋`;
+  $('user-name').textContent = `Hi, ${user.name.split(' ')[0]}`;
   $('user-area').classList.remove('hidden');
   $('auth-view').classList.add('hidden');
   $('library-view').classList.remove('hidden');
@@ -134,7 +134,13 @@ function renderBooks(books) {
       books.find((b) => b.id === Number(btn.dataset.delete)))));
 }
 
+function syncStatusChips() {
+  document.querySelectorAll('[data-status-chip]').forEach((chip) =>
+    chip.classList.toggle('active', chip.dataset.statusChip === $('status-filter').value));
+}
+
 async function loadBooks() {
+  syncStatusChips();
   const params = new URLSearchParams({
     search: $('search').value.trim(),
     status: $('status-filter').value,
@@ -173,7 +179,7 @@ function openBookDialog(book = null) {
   $('book-genre').value = book?.genre || '';
   $('book-status').value = book?.status || 'want';
   $('book-rating').value = book?.rating || '';
-  $('book-color').value = book?.cover_color || '#3d405b';
+  $('book-color').value = book?.cover_color || '#7c3aed';
   $('book-notes').value = book?.notes || '';
   $('book-error').classList.add('hidden');
   showFieldErrors($('book-form'), {});
@@ -231,6 +237,43 @@ $('search').addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(loadBooks, 250);
 });
+
+/* ---------------- Premium UI wiring (nav / chips) ---------------- */
+
+function scrollToLibrary() {
+  const target = $('library-view').classList.contains('hidden') ? $('popular') : $('library-view');
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('browse-btn').addEventListener('click', scrollToLibrary);
+$('view-all-btn').addEventListener('click', demoLogin);
+document.querySelectorAll('[data-demo-open]').forEach((btn) =>
+  btn.addEventListener('click', demoLogin));
+$('brand-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.querySelectorAll('[data-nav]').forEach((btn) =>
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('active', b === btn));
+    if (btn.dataset.nav === 'home' || btn.dataset.nav === 'about') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      scrollToLibrary();
+    }
+  }));
+document.querySelectorAll('[data-category]').forEach((chip) =>
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('[data-category]').forEach((c) => c.classList.toggle('active', c === chip));
+    $('search').value = chip.dataset.category;
+    if (!$('library-view').classList.contains('hidden')) loadBooks();
+    else demoLogin();
+  }));
+document.querySelectorAll('[data-status-chip]').forEach((chip) =>
+  chip.addEventListener('click', () => {
+    $('status-filter').value = chip.dataset.statusChip;
+    loadBooks();
+  }));
 
 // If a session cookie already exists, go straight to the library.
 enterLibrary().catch(() => {
