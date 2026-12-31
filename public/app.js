@@ -75,12 +75,28 @@ async function demoLogin() {
   $('auth-form').requestSubmit();
 }
 
+function setNav(name) {
+  document.querySelectorAll('[data-nav]').forEach((b) =>
+    b.classList.toggle('active', b.dataset.nav === name));
+}
+
 async function logout() {
   await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  closeBookDialog();
+  // Don't carry one user's search/filter (or typed password) into the next login.
+  $('search').value = '';
+  $('status-filter').value = '';
+  $('sort').value = 'recent';
+  $('auth-password').value = '';
+  document.querySelectorAll('[data-category]').forEach((c) =>
+    c.classList.toggle('active', c.dataset.category === ''));
+  setAuthMode('login');
+  setNav('home');
   $('library-view').classList.add('hidden');
   $('user-area').classList.add('hidden');
   $('browse-btn').classList.remove('hidden');
   $('auth-view').classList.remove('hidden');
+  window.scrollTo({ top: 0 });
 }
 
 /* ---------------- Library ---------------- */
@@ -92,6 +108,7 @@ async function enterLibrary() {
   $('browse-btn').classList.add('hidden');
   $('auth-view').classList.add('hidden');
   $('library-view').classList.remove('hidden');
+  setNav('mybooks');
   await loadBooks();
 }
 
@@ -193,11 +210,13 @@ function openBookDialog(book = null) {
   $('book-error').classList.add('hidden');
   showFieldErrors($('book-form'), {});
   $('book-dialog-backdrop').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
   $('book-title').focus();
 }
 
 function closeBookDialog() {
   $('book-dialog-backdrop').classList.add('hidden');
+  document.body.style.overflow = '';
   editingBookId = null;
 }
 
@@ -240,6 +259,9 @@ $('book-form').addEventListener('submit', saveBook);
 $('book-dialog-backdrop').addEventListener('click', (e) => {
   if (e.target === e.currentTarget) closeBookDialog();
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('book-dialog-backdrop').classList.contains('hidden')) closeBookDialog();
+});
 $('status-filter').addEventListener('change', loadBooks);
 $('sort').addEventListener('change', loadBooks);
 $('search').addEventListener('input', () => {
@@ -276,7 +298,7 @@ document.querySelectorAll('[data-category]').forEach((chip) =>
     document.querySelectorAll('[data-category]').forEach((c) => c.classList.toggle('active', c === chip));
     $('search').value = chip.dataset.category;
     if (!$('library-view').classList.contains('hidden')) loadBooks();
-    else demoLogin();
+    else if (chip.dataset.category) demoLogin();
   }));
 document.querySelectorAll('[data-status-chip]').forEach((chip) =>
   chip.addEventListener('click', () => {
