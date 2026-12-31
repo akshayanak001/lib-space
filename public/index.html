@@ -152,8 +152,8 @@
     <div id="book-grid" class="book-grid"></div>
     <div id="empty-state" class="empty card hidden">
       <p class="empty-icon" aria-hidden="true">▣</p>
-      <p><b>No books here yet.</b></p>
-      <p class="hint">Tap “+ Add book” to start your shelf.</p>
+      <p><b id="empty-title">No books here yet.</b></p>
+      <p class="hint" id="empty-hint">Tap “+ Add book” to start your shelf.</p>
     </div>
   </section>
 </main>
@@ -168,7 +168,7 @@
         <input id="book-title" type="text" placeholder="Book title" required>
         <small class="field-error" data-error-for="title"></small>
       </label>
-      <div class="row">
+      <div class="row row-2">
         <label class="field">Author
           <input id="book-author" type="text" placeholder="Author">
           <small class="field-error" data-error-for="author"></small>
@@ -178,7 +178,7 @@
           <small class="field-error" data-error-for="genre"></small>
         </label>
       </div>
-      <div class="row">
+      <div class="row row-3">
         <label class="field">Status
           <select id="book-status">
             <option value="want">Want to read</option>

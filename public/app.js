@@ -43,7 +43,9 @@ function setAuthMode(mode) {
   $('tab-login').classList.toggle('active', mode === 'login');
   $('tab-register').classList.toggle('active', mode === 'register');
   $('name-field').classList.toggle('hidden', mode === 'login');
-  $('auth-submit').textContent = mode === 'login' ? 'Log in' : 'Create account';
+  $('auth-submit').innerHTML = mode === 'login'
+    ? 'Log in <span aria-hidden="true">→</span>'
+    : 'Create account <span aria-hidden="true">→</span>';
   $('auth-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   $('auth-error').classList.add('hidden');
   showFieldErrors($('auth-form'), {});
@@ -77,6 +79,7 @@ async function logout() {
   await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
   $('library-view').classList.add('hidden');
   $('user-area').classList.add('hidden');
+  $('browse-btn').classList.remove('hidden');
   $('auth-view').classList.remove('hidden');
 }
 
@@ -86,6 +89,7 @@ async function enterLibrary() {
   const { user } = await api('/api/auth/me');
   $('user-name').textContent = `Hi, ${user.name.split(' ')[0]}`;
   $('user-area').classList.remove('hidden');
+  $('browse-btn').classList.add('hidden');
   $('auth-view').classList.add('hidden');
   $('library-view').classList.remove('hidden');
   await loadBooks();
@@ -101,15 +105,20 @@ function renderStats(stats) {
 }
 
 function stars(rating) {
-  if (!rating) return '';
+  if (!rating) return '<div class="stars stars-empty" aria-label="Not rated yet">☆☆☆☆☆</div>';
   return `<div class="stars" aria-label="Rated ${rating} of 5">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</div>`;
 }
 
 function renderBooks(books) {
+  const filtering = $('search').value.trim() !== '' || $('status-filter').value !== '';
+  $('empty-title').textContent = filtering ? 'No books match that search.' : 'No books here yet.';
+  $('empty-hint').textContent = filtering
+    ? 'Try a different search, or clear the filter above.'
+    : 'Tap “+ Add book” to start your shelf.';
   $('empty-state').classList.toggle('hidden', books.length > 0);
   $('book-grid').innerHTML = books.map((book) => `
     <article class="book">
-      <div class="book-cover" style="background:linear-gradient(150deg, ${escapeHtml(book.cover_color)}, #14161f 160%)">
+      <div class="book-cover" style="background:linear-gradient(150deg, ${escapeHtml(book.cover_color)}, #14161f 130%)">
         <h3>${escapeHtml(book.title)}</h3>
         ${book.author ? `<p>by ${escapeHtml(book.author)}</p>` : ''}
       </div>
